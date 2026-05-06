@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>📝 Запись онлайн</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 25px;
+      padding: 30px 20px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    h2 { text-align: center; color: #333; margin-bottom: 5px; }
+    .subtitle { text-align: center; color: #888; font-size: 14px; margin-bottom: 25px; }
+    .logo { font-size: 50px; text-align: center; margin-bottom: 10px; }
+
+    input, select {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 15px;
+      border: 2px solid #eee;
+      border-radius: 15px;
+      font-size: 16px;
+      background: #fafafa;
+    }
+    input:focus { border-color: #667eea; outline: none; }
+
+    .btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 16px;
+      width: 100%;
+      border-radius: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .success {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      background: #d4edda;
+      border-radius: 15px;
+      color: #155724;
+      margin-top: 15px;
+    }
+    
+    .whatsapp-link {
+      display: none;
+      text-align: center;
+      background: #25D366;
+      color: white;
+      padding: 12px;
+      border-radius: 15px;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    .note { font-size: 12px; color: #aaa; text-align: center; margin-top: 15px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">💅</div>
+  <h2>Запись онлайн</h2>
+  <p class="subtitle">Мастер Минета Олег</p>
+
+  <form id="bookingForm">
+    <input type="text" id="name" placeholder="👤 Ваше имя" required>
+    <input type="tel" id="phone" placeholder="📱 Телефон (WhatsApp)" required>
+
+    <select id="service" required>
+      <option value="">💼 Выберите услугу</option>
+      <option value="Минет">Минет - 1500₽</option>
+      <option value="Анал">Анал - 1800₽</option>
+      <option value="Шлюхи">Шлюхи - 2500₽</option>
+      <option value="10 шлюх на дом">10 шлюх на дом - 500₽</option>
+    </select>
+
+    <input type="date" id="date" required>
+    <input type="time" id="time" value="15:00" required>
+
+    <button type="submit" class="btn">📌 ЗАПИСАТЬСЯ</button>
+  </form>
+
+  <div class="success" id="successMsg">
+    ✅ Вы записаны!<br>Мастер уже получил ваши деньги(соси)
+  </div>
+
+  <a href="#" class="whatsapp-link" id="waLink" target="_blank">
+    💬 Написать мастеру в WhatsApp
+  </a>
+  
+  <p class="note">🔒 Ваши данные видит только мастер</p>
+</div>
+
+<script>
+  // ⚙️ НАСТРОЙКИ - ПОМЕНЯЙ ЗДЕСЬ ВСЁ ПОД СЕБЯ
+  const CONFIG = {
+    // ТВОЙ Telegram: Создай бота через @BotFather и получи токен
+    telegramBotToken: '7621101486:AAHHyui0IWo_syNQtSAOyVzGyaO8ggjmlxs',
+    // ТВОЙ Telegram ID: Напиши боту @userinfobot и узнай свой ID
+    telegramChatId: '7149600479',
+    // Твой WhatsApp
+    masterPhone: '79991234567',
+    // Название студии
+    studioName: 'ОЛЕГ СТУДИЯ МИНЕТА'
+  };
+  
+  // Функция отправки в Telegram
+  async function sendToTelegram(name, phone, service, date, time) {
+    const message = `
+🆕 *НОВАЯ ЗАПИСЬ!*
+━━━━━━━━━━━━━━━
+👤 *Имя:* ${name}
+📱 *Телефон:* ${phone}
+💼 *Услуга:* ${service}
+📅 *Дата:* ${date}
+⏰ *Время:* ${time}
+━━━━━━━━━━━━━━━
+🏠 ${CONFIG.studioName}
+    `.trim();
+    
+    const url = `https://api.telegram.org/bot${CONFIG.telegramBotToken}/sendMessage`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: CONFIG.telegramChatId,
+        text: message,
+        parse_mode: 'Markdown'
+      })
+    });
+    
+    return response.ok;
+  }
+  
+  // Обработка формы
+  document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const service = document.getElementById('service').value;
+    const date = document.getElementById('date').value;
+    const time = document.getElementById('time').value;
+    
+    // Блокируем кнопку
+    const btn = this.querySelector('.btn');
+    btn.textContent = '⏳ Отправляем...';
+    btn.disabled = true;
+    
+    // Отправляем в Telegram
+    const success = await sendToTelegram(name, phone, service, date, time);
+    
+    if (success) {
+      // Показываем успех
+      document.getElementById('bookingForm').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+      
+      // Ссылка на WhatsApp
+      const waLink = document.getElementById('waLink');
+      waLink.style.display = 'block';
+      waLink.href = `https://wa.me/${CONFIG.masterPhone}?text=${encodeURIComponent(`Здравствуйте! Я ${name}, записался(ась) на ${service} на ${date} в ${time}`)}`;
+      
+    } else {
+      alert('❌ Ошибка отправки. Напишите мастеру в WhatsApp');
+      btn.textContent = '📌 ЗАПИСАТЬСЯ';
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
